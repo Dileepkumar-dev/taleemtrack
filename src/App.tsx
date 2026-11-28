@@ -8,6 +8,7 @@ import EligibilityChecker from './pages/EligibilityChecker'
 import ApplicationTracker from './pages/ApplicationTracker'
 import DocumentChecklist from './pages/DocumentChecklist'
 import DashboardLayout from './components/DashboardLayout'
+import Toast from './components/Toast'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -33,6 +34,7 @@ export default function App() {
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <Toast />
     </>
   )
 }

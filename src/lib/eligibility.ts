@@ -1,17 +1,5 @@
 import type { EligibilityCheck, Scholarship, StudentProfile } from '../types'
 
-function educationRank(level: string): number {
-  const order = [
-    'Intermediate / A-Levels',
-    'Bachelor ( pursuing )',
-    "Bachelor's Degree",
-    'Master ( pursuing )',
-    "Master's Degree",
-    'PhD',
-  ]
-  return order.indexOf(level)
-}
-
 export function checkEligibility(s: Scholarship, p: StudentProfile): EligibilityCheck {
   const reasons: EligibilityCheck['reasons'] = []
 
@@ -74,8 +62,4 @@ export function profileCompletion(p: StudentProfile): number {
   const fields = [p.fullName, p.email, p.educationLevel, p.degree, p.university, p.cgpa, p.familyIncome]
   const filled = fields.filter((v) => v.trim() !== '').length
   return Math.round((filled / fields.length) * 100)
-}
-
-export function isStrongerLevel(a: string, b: string): boolean {
-  return educationRank(a) > educationRank(b)
 }
