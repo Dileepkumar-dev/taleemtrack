@@ -12,12 +12,29 @@ const COLUMNS: { status: ApplicationStatus; label: string; dot: string; ring: st
 
 const STATUS_OPTIONS: ApplicationStatus[] = ['applied', 'pending', 'completed']
 
+const STATUS_LABELS: Record<ApplicationStatus, string> = {
+  applied: 'Applied',
+  pending: 'Pending',
+  completed: 'Completed',
+}
+
+const STATUS_TEXT: Record<ApplicationStatus, string> = {
+  applied: 'text-blue-700',
+  pending: 'text-amber-700',
+  completed: 'text-emerald-700',
+}
+
 export default function ApplicationTracker() {
   const { applications, updateStatus, updateNotes, removeApplication, showToast } = useApp()
 
   const handleRemove = (id: string, name: string) => {
     removeApplication(id)
     showToast(`"${name}" removed from tracker`)
+  }
+
+  const handleStatusChange = (id: string, name: string, status: ApplicationStatus) => {
+    updateStatus(id, status)
+    showToast(`"${name}" moved to ${STATUS_LABELS[status]}`)
   }
 
   return (
@@ -63,21 +80,21 @@ export default function ApplicationTracker() {
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {STATUS_OPTIONS.map((s) => (
-                    <button
-                      key={s}
-                      onClick={() => updateStatus(a.id, s)}
-                      className={`rounded-full px-3.5 py-1.5 text-xs font-semibold capitalize transition-colors ${
-                        a.status === s
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                      }`}
-                    >
-                      {s}
-                    </button>
-                  ))}
-                </div>
+                <label className="mt-3 block">
+                  <span className="mb-1 block text-xs font-semibold text-slate-500">Application status</span>
+                  <select
+                    value={a.status}
+                    onChange={(e) => handleStatusChange(a.id, a.scholarshipName, e.target.value as ApplicationStatus)}
+                    className={`w-full cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold transition-colors focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 ${STATUS_TEXT[a.status]}`}
+                    aria-label={`Change status for ${a.scholarshipName}`}
+                  >
+                    {STATUS_OPTIONS.map((s) => (
+                      <option key={s} value={s} className="text-slate-800">
+                        {STATUS_LABELS[s]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <textarea
                   value={a.notes}
                   onChange={(e) => updateNotes(a.id, e.target.value)}
@@ -125,18 +142,21 @@ export default function ApplicationTracker() {
                           </button>
                         </div>
                         <p className="mt-2 text-xs font-semibold text-emerald-600">{a.amount}</p>
-                        <select
-                          value={a.status}
-                          onChange={(e) => updateStatus(a.id, e.target.value as ApplicationStatus)}
-                          className="mt-3 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-600 focus:border-blue-500 focus:outline-none"
-                          aria-label={`Change status for ${a.scholarshipName}`}
-                        >
-                          {STATUS_OPTIONS.map((s) => (
-                            <option key={s} value={s}>
-                              Move to: {s.charAt(0).toUpperCase() + s.slice(1)}
-                            </option>
-                          ))}
-                        </select>
+                        <label className="mt-3 block">
+                          <span className="mb-1 block text-xs font-semibold text-slate-500">Application status</span>
+                          <select
+                            value={a.status}
+                            onChange={(e) => handleStatusChange(a.id, a.scholarshipName, e.target.value as ApplicationStatus)}
+                            className={`w-full cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold transition-colors focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 ${STATUS_TEXT[a.status]}`}
+                            aria-label={`Change status for ${a.scholarshipName}`}
+                          >
+                            {STATUS_OPTIONS.map((s) => (
+                              <option key={s} value={s} className="text-slate-800">
+                                {STATUS_LABELS[s]}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
                         <textarea
                           value={a.notes}
                           onChange={(e) => updateNotes(a.id, e.target.value)}
